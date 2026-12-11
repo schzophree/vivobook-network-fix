@@ -30,7 +30,18 @@ for arg in "$@"; do
 done
 
 HERE=$(cd -- "$(dirname -- "$0")" && pwd)
-cd "${HERE}" || die "Cannot enter ${HERE}"
+cd "${HERE}" || die "Cannot enter the repo folder."
+
+# Clear the terminal so old output does not mix with this run.
+if [ -t 1 ]; then printf '\033[2J\033[3J\033[H'; fi
+
+say ""
+say "======================================================"
+say "${BOLD} MediaTek mt76 WiFi Driver Setup${NC}"
+say " ASUS Vivobook / MT7902"
+say " Check the card, install the driver, verify the result"
+say "======================================================"
+say ""
 
 # ---------------------------------------------------------------- card check
 # Chips this repo builds drivers for. Key is the PCI or USB id.
@@ -53,9 +64,6 @@ supported() {
 	esac
 }
 
-say "${BOLD}mt76 driver setup${NC} ${DIM}(${HERE})${NC}"
-say ""
-
 command -v lspci >/dev/null 2>&1 || die "lspci is missing. Install pciutils and run again."
 
 found=0
@@ -69,25 +77,54 @@ while IFS= read -r line; do
 		found=1
 		chip="${name}"
 	else
-		warn "MediaTek card found: ${id} (not in this repo's list)"
+		warn "MediaTek card found: ${id}, not in this repo's list"
 	fi
-done <<EOF
+done <<EOF2
 $(lspci -nn 2>/dev/null | grep -i 'network\|wireless')
-EOF
+EOF2
 
 if [ "${found}" -eq 0 ]; then
 	say ""
-	say "No supported card found. Your adapter:"
-	lspci -nn 2>/dev/null | grep -i 'network\|wireless' | sed 's/^/  /' || say "  (none -- is the card seated?)"
+	say "No supported card found. Adapter in this machine:"
+	lspci -nn 2>/dev/null | grep -i 'network\|wireless' | sed 's/^/  /' || say "  none"
 	say ""
 	die "This driver is not for this machine. Nothing was changed."
 fi
 
+# ---------------------------------------------------------------- already on?
+installed=0
+if lsmod 2>/dev/null | grep -q '^mt79[0-9][0-9].*_git'; then
+	installed=1
+elif command -v dkms >/dev/null 2>&1 && dkms status 2>/dev/null | grep -q '^mt76'; then
+	installed=1
+fi
+
+if [ "${installed}" -eq 1 ]; then
+	say ""
+	ok "The driver is already installed on this machine."
+	say ""
+	if [ "${DRY_RUN}" -eq 1 ]; then
+		ok "Dry run. Nothing was changed."
+		exit 0
+	fi
+	if [ "${ASSUME_YES}" -eq 0 ]; then
+		printf 'Install again? [y/N] '
+		read -r again
+		case "${again}" in
+			y|Y|yes|YES) ;;
+			*) say ""; say "Running the check only."; say ""
+			   ./check-driver.sh; exit $? ;;
+		esac
+	fi
+	say ""
+	say "Use the uninstall step first if the old install is broken."
+fi
+
 say ""
-say "Plan:"
-say "  1. install build tools if they are missing"
-say "  2. run ./install-driver.sh  (build, DKMS, firmware, blacklist)"
-say "  3. run ./check-driver.sh    (verify the result)"
+say "What this will do:"
+say "  1. Install the build tools, if any are missing"
+say "  2. Install the WiFi driver"
+say "  3. Check the result"
 say ""
 
 if [ "${DRY_RUN}" -eq 1 ]; then
@@ -102,7 +139,7 @@ if [ "${ASSUME_YES}" -eq 0 ]; then
 	read -r answer
 	case "${answer}" in
 		y|Y|yes|YES) ;;
-		*) say "Stopped. Nothing was changed."; exit 0 ;;
+		*) say ""; say "Stopped. Nothing was changed."; exit 0 ;;
 	esac
 fi
 
@@ -111,7 +148,6 @@ missing=""
 for cmd in gcc make; do
 	command -v "${cmd}" >/dev/null 2>&1 || missing="${missing} build-essential"
 done
-command -v make >/dev/null 2>&1 || missing="${missing} make"
 command -v iw   >/dev/null 2>&1 || missing="${missing} iw"
 command -v dkms >/dev/null 2>&1 || missing="${missing} dkms"
 command -v git  >/dev/null 2>&1 || missing="${missing} git"
@@ -119,7 +155,7 @@ missing=$(printf '%s\n' ${missing} | sort -u | tr '\n' ' ')
 
 if [ -n "${missing}" ]; then
 	say ""
-	say "Installing: ${missing}"
+	say "Installing the build tools..."
 	if command -v apt-get >/dev/null 2>&1; then
 		apt-get update -qq && apt-get install -y ${missing} || die "Package install failed."
 	else
@@ -128,12 +164,12 @@ if [ -n "${missing}" ]; then
 fi
 
 say ""
-say "${BOLD}Building and installing${NC}"
-./install-driver.sh || die "install-driver.sh failed. Read the message above."
+say "${BOLD} Installing the WiFi driver${NC}"
+./install-driver.sh || die "The driver install failed. Read the message above."
 
 say ""
-say "${BOLD}Checking the result${NC}"
-./check-driver.sh || warn "check-driver.sh reported a problem."
+say "${BOLD} Checking the result${NC}"
+./check-driver.sh || warn "The check reported a problem."
 
 say ""
 ok "Done. Reboot, then connect to WiFi."

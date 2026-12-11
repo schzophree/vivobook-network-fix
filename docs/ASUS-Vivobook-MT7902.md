@@ -62,7 +62,11 @@ build tools, runs `install-driver.sh`, then runs `check-driver.sh`.
 On this laptop it prints:
 
 ```
-mt76 driver setup (/home/user/vivobook-network-fix)
+======================================================
+ MediaTek mt76 WiFi Driver Setup
+ ASUS Vivobook / MT7902
+ Check the card, install the driver, verify the result
+======================================================
 
 [OK]   WiFi card found: MT7902 (14c3:7902)
 ```
