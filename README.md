@@ -134,6 +134,7 @@ The drivers auto-bind to many vendor PCI IDs per family; run `lspci -nn` and loo
 | File | Purpose |
 |------|---------|
 | `Makefile` | Kbuild out-of-tree Makefile for all 28 active modules across 7 chipset families |
+| `setup.sh` | One command: detect the card by ID, confirm, install tools, run the install and the check |
 | `install-driver.sh` | Full install with progress display, prerequisite checks, build, verify |
 | `uninstall-driver.sh` | Clean removal of installed modules, DKMS entries, and config |
 | `check-driver.sh` | No-root diagnostic: loaded modules, hardware, link status, firmware, dmesg |
