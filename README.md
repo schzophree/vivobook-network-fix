@@ -25,13 +25,17 @@ anything:
 lspci -nn | grep -i network
 ```
 
-Install the driver the normal way:
+One command does the work. It reads the PCI ID, shows the chip it found,
+asks once, installs the build tools if needed, then builds and verifies:
 
 ```shell
 git clone https://github.com/schzophree/vivobook-network-fix.git
 cd vivobook-network-fix
-sudo ./install-driver.sh
+sudo ./setup.sh
 ```
+
+Want to see the plan first? `./setup.sh --dry-run` changes nothing.
+No questions? `sudo ./setup.sh --yes`.
 
 Proof from the test machine: `wlp1s0` is up and the network menu connects.
 
@@ -64,7 +68,8 @@ https://github.com/Lucid-Duck
 # Install
 git clone https://github.com/schzophree/vivobook-network-fix.git
 cd vivobook-network-fix
-sudo sh install-driver.sh
+./setup.sh --dry-run   # check your card first, changes nothing
+sudo ./setup.sh
 
 # Check status (no root needed)
 ./check-driver.sh

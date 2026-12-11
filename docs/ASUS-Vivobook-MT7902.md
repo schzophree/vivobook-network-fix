@@ -51,18 +51,37 @@ If your card is Intel or Realtek, this driver is not for you.
 ## Install
 
 ```shell
-# 1. Tools
-sudo apt install dkms build-essential bc git iw
-
-# 2. This fork
 git clone https://github.com/schzophree/vivobook-network-fix.git
 cd vivobook-network-fix
+./setup.sh --dry-run    # optional: detect the card, change nothing
+sudo ./setup.sh
+```
 
-# 3. Build, install, blacklist the in-kernel modules, copy firmware
-sudo ./install-driver.sh
+`setup.sh` reads the PCI ID, prints the chip, asks once, installs the missing
+build tools, runs `install-driver.sh`, then runs `check-driver.sh`.
+On this laptop it prints:
 
-# 4. Reboot
+```
+mt76 driver setup (/home/user/vivobook-network-fix)
+
+[OK]   WiFi card found: MT7902 (14c3:7902)
+```
+
+Then reboot:
+
+```shell
 sudo reboot
+```
+
+### Without the wrapper
+
+The wrapper only saves typing. The same steps by hand:
+
+```shell
+sudo apt install dkms build-essential bc git iw
+git clone https://github.com/schzophree/vivobook-network-fix.git
+cd vivobook-network-fix
+sudo ./install-driver.sh
 ```
 
 Then open the network menu and connect.
