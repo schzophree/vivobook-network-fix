@@ -8,6 +8,32 @@ Based on [openwrt/mt76](https://github.com/openwrt/mt76), adapted for
 standalone out-of-tree building by the
 [morrownr](https://github.com/morrownr) community.
 
+## ASUS Vivobook + MT7902 (this fork)
+
+This fork keeps the upstream driver code unchanged. It adds one written case:
+an **ASUS Vivobook Go E1404GAB** with the MediaTek **MT7902** (`14c3:7902`) on
+Ubuntu / Linux Mint.
+
+Read [docs/ASUS-Vivobook-MT7902.md](docs/ASUS-Vivobook-MT7902.md) first if you
+own that laptop. It has the cause, the steps that worked, the proof from the
+machine, and a table to check which WiFi card your Vivobook has.
+
+**The WiFi card is not the same in every Vivobook.** Check it before you install
+anything:
+
+```shell
+lspci -nn | grep -i network
+```
+
+Install the driver the normal way:
+
+```shell
+git clone https://github.com/schzophree/vivobook-network-fix.git
+cd vivobook-network-fix
+sudo ./install-driver.sh
+```
+
+
 Asked to try a fix? [TESTING.md](TESTING.md) is the one page you need:
 install, test, report, go back.
 
