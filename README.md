@@ -33,6 +33,14 @@ cd vivobook-network-fix
 sudo ./install-driver.sh
 ```
 
+Proof from the test machine: `wlp1s0` is up and the network menu connects.
+
+![ip a output](docs/ip-a.webp)
+
+![network menu](docs/network-menu.webp)
+
+More detail: [docs/ASUS-Vivobook-MT7902.md](docs/ASUS-Vivobook-MT7902.md)
+
 
 Asked to try a fix? [TESTING.md](TESTING.md) is the one page you need:
 install, test, report, go back.
