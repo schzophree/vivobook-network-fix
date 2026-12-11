@@ -54,8 +54,8 @@ https://github.com/Lucid-Duck
 
 ```sh
 # Install
-git clone https://github.com/morrownr/mt76.git
-cd mt76
+git clone https://github.com/schzophree/vivobook-network-fix.git
+cd vivobook-network-fix
 sudo sh install-driver.sh
 
 # Check status (no root needed)
