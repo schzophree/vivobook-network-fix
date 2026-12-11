@@ -71,6 +71,8 @@ On this laptop it prints:
 [OK]   WiFi card found: MT7902 (14c3:7902)
 ```
 
+![setup.sh detects the card](setup-detect.webp)
+
 Then reboot:
 
 ```shell

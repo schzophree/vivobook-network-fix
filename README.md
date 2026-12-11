@@ -37,6 +37,10 @@ sudo ./setup.sh
 Want to see the plan first? `./setup.sh --dry-run` changes nothing.
 No questions? `sudo ./setup.sh --yes`.
 
+On the test machine it finds the card before it changes anything:
+
+![setup.sh detects the card](docs/setup-detect.webp)
+
 Proof from the test machine: `wlp1s0` is up and the network menu connects.
 
 ![ip a output](docs/ip-a.webp)
